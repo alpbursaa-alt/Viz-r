@@ -18,26 +18,6 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.math.abs
 
-sealed interface AiCritiqueResult {
-    data class Success(
-        val detectedLabels: List<String>,
-        val sceneCategory: String,
-        val summaryText: String
-    ) : AiCritiqueResult
-
-    data class Unavailable(val notice: String) : AiCritiqueResult
-}
-
-interface AiCritiqueRepository {
-    val isCloudAvailable: Boolean
-    val isLocalModelAvailable: Boolean
-    suspend fun requestDetailedCritique(
-        photoFile: File,
-        exifSummary: String,
-        localScoresSummary: String
-    ): AiCritiqueResult
-}
-
 /**
  * 100% offline on-device ML critique engine powered by bundled Google ML Kit
  * Image Labeling (400+ categories) and Face Detection (framing, headroom,
