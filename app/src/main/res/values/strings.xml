@@ -1,0 +1,187 @@
+<resources>
+    <string name="app_name">Vizör</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Bugün</string>
+    <string name="nav_camera">Kamera</string>
+    <string name="nav_lab">Lab</string>
+    <string name="nav_gallery">Galeri</string>
+
+    <!-- Home Screen -->
+    <string name="home_greeting">Fotoğraf Atölyen</string>
+    <string name="home_subtitle">Yap, analiz et, düzelt ve geliş</string>
+    <string name="home_streak_label">Günlük Seri</string>
+    <string name="home_streak_value">%1$d gün</string>
+    <string name="home_lessons_done">%1$d / %2$d ders</string>
+    <string name="home_continue_cta">Devam Et</string>
+    <string name="home_quick_tools">Hızlı Pratik</string>
+    <string name="home_curriculum_title">Öğrenme Yolu</string>
+    <string name="home_personal_path_title">Sana Özel Öneri</string>
+    <string name="home_personal_path_cta">Derse Git</string>
+    <string name="level_all">Tümü</string>
+    <string name="level_beginner">Başlangıç</string>
+    <string name="level_intermediate">Orta</string>
+    <string name="level_advanced">İleri</string>
+    <string name="lesson_duration_format">%1$d dk</string>
+    <string name="lesson_completed">Tamamlandı</string>
+    <string name="lesson_start">Başla</string>
+
+    <!-- Quick Tool Tiles -->
+    <string name="tool_level">Su Terazisi</string>
+    <string name="tool_exposure">Pozlama</string>
+    <string name="tool_composition">Kompozisyon</string>
+    <string name="tool_light">Işık Rehberi</string>
+    <string name="tool_studio">3D Işık</string>
+
+    <!-- Lesson Flow -->
+    <string name="step_theory">Anlatım</string>
+    <string name="step_simulate">Simülasyon</string>
+    <string name="step_practice">Kamera Görevi</string>
+    <string name="step_quiz">Mini Quiz</string>
+    <string name="btn_next">Devam</string>
+    <string name="btn_back">Geri</string>
+    <string name="btn_open_camera_task">Kamerayı Aç</string>
+    <string name="btn_open_simulator">Simülatörü Dene</string>
+    <string name="btn_complete_lesson">Dersi Tamamla</string>
+    <string name="quiz_correct">Harika! Doğru yanıt.</string>
+    <string name="quiz_wrong">Tam değil, açıklamayı incele:</string>
+
+    <!-- Camera Screen -->
+    <string name="camera_permission_title">Canlı Kamera İzni</string>
+    <string name="camera_permission_rationale">Su terazisi, canlı kompozisyon koçu ve eğim analizi için kamera erişimi gereklidir. Fotoğraflar yalnızca cihazında saklanır.</string>
+    <string name="camera_permission_grant">Kameraya İzin Ver</string>
+    <string name="camera_sensor_fallback">Sensör simülasyon modu aktif</string>
+    <string name="camera_shutter_cd">Fotoğraf çek ve analiz et</string>
+    <string name="camera_flip_cd">Kamerayı değiştir</string>
+    <string name="camera_grid_cd">Kılavuz ızgarasını değiştir</string>
+    <string name="camera_sound_cd">Sesli geri bildirim</string>
+    <string name="camera_haptic_cd">Titreşimli geri bildirim</string>
+    <string name="camera_mode_auto">OTO</string>
+    <string name="camera_mode_pro">PRO</string>
+    <string name="camera_toggle_histogram">Hist</string>
+    <string name="camera_toggle_zebra">Zebra</string>
+    <string name="camera_toggle_peaking">Peak</string>
+    <string name="camera_toggle_coach">Koç</string>
+    <string name="camera_pro_iso">ISO</string>
+    <string name="camera_pro_shutter">Enstantane</string>
+    <string name="camera_pro_focus">Odak</string>
+    <string name="camera_pro_unsupported">Cihaz bu manuel kontrolü sınırlı destekliyor</string>
+    <string name="grid_off">Kapalı</string>
+    <string name="grid_thirds">3×3</string>
+    <string name="grid_spiral">Altın Oran</string>
+    <string name="grid_diagonal">Diyagonal</string>
+    <string name="level_perfect">Ufuk Düz! (%1$s°)</string>
+    <string name="level_almost">Çok Yakın (%1$s°)</string>
+    <string name="level_tilt_right">Ufuk %1$s° sağa eğik</string>
+    <string name="level_tilt_left">Ufuk %1$s° sola eğik</string>
+    <string name="camera_angle_eye">Göz Hizası</string>
+    <string name="camera_angle_low">Alçak Açı</string>
+    <string name="camera_angle_high">Yüksek Açı</string>
+    <string name="camera_angle_birds">Kuş Bakışı</string>
+    <string name="camera_angle_dutch">Hollandalı Açı</string>
+
+    <!-- Analysis & Auto-Fix -->
+    <string name="analysis_result_title">Fotoğraf Analizi</string>
+    <string name="analysis_save_gallery">Galeriye Kaydet</string>
+    <string name="analysis_retake">Yeniden Çek</string>
+    <string name="analysis_auto_fix">Ufku Otomatik Düzelt</string>
+    <string name="analysis_auto_fixed">Ufuk düzeltildi (%1$s°)</string>
+    <string name="analysis_mark_before">Önce</string>
+    <string name="analysis_mark_after">Sonra</string>
+    <string name="analysis_no_horizon">Belirgin ufuk çizgisi bulunamadı; sensör açısı kullanıldı.</string>
+    <string name="analysis_score_sharpness">Netlik</string>
+    <string name="analysis_score_exposure">Pozlama</string>
+    <string name="analysis_score_composition">Kompozisyon</string>
+    <string name="analysis_score_light">Işık</string>
+    <string name="analysis_score_color">Renk</string>
+    <string name="analysis_exif_title">EXIF Açıklayıcı</string>
+    <string name="analysis_crop_tip">Kırpma Önerisi</string>
+    <string name="analysis_cloud_ai_btn">Bulut AI Detay Yorumu Al</string>
+    <string name="analysis_cloud_ai_notice">Bulut Gemini fotoğraf eleştirisi için Firebase kurulumu gereklidir. Şu an yalnızca cihaz içi analiz aktif.</string>
+
+    <!-- Privacy / KVKK -->
+    <string name="privacy_title">Gizlilik ve KVKK Onayı</string>
+    <string name="privacy_body">Vizör tüm temel görüntü işleme, eğim ölçümü ve kompozisyon koçluğu analizlerini cihazın içinde (çevrimdışı) yapar. Fotoğrafların iznin olmadan hiçbir sunucuya gönderilmez. İsteğe bağlı bulut AI eleştirisini kullanmak için açık rıza verebilirsin.</string>
+    <string name="privacy_accept">Anladım ve Onaylıyorum</string>
+    <string name="privacy_decline">Yalnızca Cihaz İçi Kullan</string>
+    <string name="setting_kvkk_consent">İsteğe Bağlı Bulut AI Rızası</string>
+
+    <!-- Lab Hub -->
+    <string name="lab_title">Simülasyon Lab</string>
+    <string name="lab_subtitle">Deneyerek öğren, ayarların etkisini anında gör</string>
+    <string name="tab_horizon_sim">Ufuk</string>
+    <string name="tab_exposure_sim">Pozlama</string>
+    <string name="tab_composition_sim">Kompozisyon</string>
+    <string name="tab_light_sim">Işık</string>
+    <string name="tab_studio_sim">Stüdyo</string>
+
+    <!-- Horizon Simulator -->
+    <string name="horizon_sim_title">Ufuk Düzeltme Simülatörü</string>
+    <string name="horizon_sim_hint">Kaydırıcıyı veya telefonunu eğerek ufku 0° düzeyine getir.</string>
+    <string name="horizon_sim_sensor_toggle">Telefon Sensörüyle Kontrol</string>
+    <string name="horizon_sim_slider_label">Eğim Açısı</string>
+    <string name="horizon_sim_reset">Rastgele Eğ</string>
+    <string name="horizon_sim_perfect">Mükemmel denge! Çizgi tam düz.</string>
+    <string name="horizon_sim_angles_title">Kamera Açıları Rehberi</string>
+
+    <!-- Exposure Triangle + Virtual Lens -->
+    <string name="exposure_title">Pozlama Üçgeni</string>
+    <string name="exposure_aperture">Diyafram</string>
+    <string name="exposure_shutter">Enstantane</string>
+    <string name="exposure_iso">ISO</string>
+    <string name="exposure_dof_label">Alan Derinliği</string>
+    <string name="exposure_motion_label">Hareket</string>
+    <string name="exposure_noise_label">Kumlanma</string>
+    <string name="exposure_challenge_title">Hedef Görüntüyü Yakala</string>
+    <string name="exposure_check_goal">Ayarımı Kontrol Et</string>
+    <string name="lens_sim_title">Sanal Lens ve Sensör Karşılaştırması</string>
+
+    <!-- Composition Studio -->
+    <string name="comp_title">Kompozisyon Stüdyosu</string>
+    <string name="comp_hint">Tekne simgesini sürükleyerek en güçlü noktaya yerleştir.</string>
+    <string name="comp_score_label">Kompozisyon Puanı</string>
+
+    <!-- Light & Spots -->
+    <string name="light_title">Işık ve Zamanlama</string>
+    <string name="light_hour_label">Günün Saati</string>
+    <string name="light_direction_title">Işığın Yönü</string>
+    <string name="light_location_btn">Konumuma Göre Güneş Önerisi</string>
+    <string name="light_location_denied">Konum izni olmadan varsayılan saat önerisi gösteriliyor.</string>
+    <string name="weather_tips_title">Hava Durumuna Göre Öneri</string>
+    <string name="spots_section_title">Kişisel Çekim Spotlarım</string>
+    <string name="spots_add_btn">Yeni Spot Ekle</string>
+    <string name="spots_empty">Henüz kayıtlı çekim noktası yok. Beğendiğin gün batımı veya sokak köşelerini not al!</string>
+    <string name="spots_name_hint">Spot adı (ör. Galata Rıhtımı)</string>
+    <string name="spots_note_hint">Işık &amp; çekim notu (ör. 18:10 yan ışık)</string>
+    <string name="spots_save">Kaydet</string>
+    <string name="tips_section_title">Teknik Hızlı İpuçları</string>
+
+    <!-- 3D Portrait Studio -->
+    <string name="studio_title">2D/3D Portre Işık Stüdyosu</string>
+    <string name="studio_subtitle">Ana ışığın açısını sürükle veya klasik portre düzenlerinden birini seç.</string>
+    <string name="studio_key_angle">Ana Işık Açısı</string>
+    <string name="studio_key_height">Işık Yüksekliği</string>
+
+    <!-- Gallery & Progress -->
+    <string name="gallery_title">Gelişim Galerisi</string>
+    <string name="gallery_subtitle">Analiz geçmişi, önce/sonra karşılaştırması ve rozetler</string>
+    <string name="gallery_pick_photo_btn">Galeriden Analiz Et</string>
+    <string name="gallery_compare_title">Önce / Sonra Karşılaştırma</string>
+    <string name="gallery_compare_empty">Karşılaştırmak için en az iki pratik çekimi kaydet.</string>
+    <string name="gallery_badges_title">Rozetler</string>
+    <string name="gallery_photos_title">Pratik Çekimlerim</string>
+    <string name="gallery_photos_empty">Henüz kaydedilmiş çekim yok. Kamera sekmesinden çek veya galeriden bir fotoğraf analiz et!</string>
+    <string name="gallery_settings_title">Tercihler ve Gizlilik</string>
+    <string name="setting_dark_theme">Karanlık Mod</string>
+    <string name="setting_sound">Sesli Ufuk Uyarısı</string>
+    <string name="setting_haptic">Titreşimli Geri Bildirim</string>
+    <string name="gallery_delete_cd">Fotoğrafı sil</string>
+
+    <!-- Accessibility -->
+    <string name="cd_back">Geri dön</string>
+    <string name="cd_lesson_icon">Ders simgesi</string>
+    <string name="cd_badge_icon">Rozet simgesi</string>
+    <string name="cd_draggable_subject">Konumlandırmak için sürüklenen tekne öznesi</string>
+    <string name="cd_pick_photo">Cihaz galerisinden analiz edilecek fotoğraf seç</string>
+    <string name="cd_delete_spot">Spot kaydını sil</string>
+</resources>

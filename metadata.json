@@ -1,0 +1,6 @@
+{
+  "name": "Vizör",
+  "description": "Kamera sensörleri, canlı su terazisi ve etkileşimli simülasyonlarla fotoğrafçılık eğitimi uygulaması.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
