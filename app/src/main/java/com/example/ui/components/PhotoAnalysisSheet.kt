@@ -19,9 +19,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoFixHigh
-import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Crop
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -308,23 +308,27 @@ fun PhotoAnalysisSheet(
                 }
             }
 
-            // Optional Cloud AI Critique (transparently shows Firebase requirement when declined)
-            OutlinedButton(
+            // On-device bundled ML Kit analysis (100% offline, zero internet required)
+            Button(
                 onClick = onRequestCloudAi,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)
                     .testTag("analysis_cloud_ai_button")
             ) {
-                Icon(Icons.Rounded.CloudOff, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Memory, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(text = stringResource(R.string.analysis_cloud_ai_btn))
             }
             if (!cloudAiNotice.isNullOrBlank()) {
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
+                    shape = RoundedCornerShape(14.dp),
+                    color = HorizonEmerald.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, HorizonEmerald.copy(alpha = 0.45f))
                 ) {
                     Text(
                         text = cloudAiNotice,

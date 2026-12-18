@@ -168,10 +168,8 @@ class VizorViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     suspend fun requestCloudCritique(photoFile: File, exifSummary: String, scoresSummary: String): String {
-        if (!uiState.value.preferences.kvkkCloudConsent) {
-            return "Önce Tercihler ve Gizlilik bölümünden isteğe bağlı Bulut AI rızasını onaylamalısın. Fotoğrafların iznin olmadan sunucuya gönderilmez."
-        }
         return when (val result = repo.aiCritiqueRepository.requestDetailedCritique(photoFile, exifSummary, scoresSummary)) {
+            is AiCritiqueResult.Success -> result.summaryText
             is AiCritiqueResult.Unavailable -> result.notice
         }
     }

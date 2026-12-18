@@ -76,4 +76,29 @@ class VizorCoreLogicTest {
         assertTrue(report.overallScore < 75)
         bmp.recycle()
     }
+
+    @Test
+    fun `local ml critique builder translates labels and diagnoses portrait face framing`() {
+        val critique = com.example.domain.LocalMlCritiqueBuilder.buildTurkishCritique(
+            rawLabels = listOf("Person" to 0.94f, "Sky" to 0.72f),
+            faces = listOf(
+                com.example.domain.FaceMetrics(
+                    centerXNorm = 0.5f,
+                    centerYNorm = 0.5f,
+                    topNorm = 0.40f,
+                    heightNorm = 0.25f,
+                    leftEyeOpenProb = 0.15f,
+                    rightEyeOpenProb = 0.85f,
+                    smilingProb = 0.82f
+                )
+            ),
+            exifSummary = "f/1.8 · 1/250s · ISO 100",
+            localScoresSummary = "Genel:82"
+        )
+        assertEquals("Portre", critique.sceneCategory)
+        assertTrue(critique.summaryText.contains("İnsan"))
+        assertTrue(critique.summaryText.contains("Göz Uyarısı"))
+        assertTrue(critique.summaryText.contains("Baş Üstü Boşluğu"))
+        assertTrue(critique.summaryText.contains("gülümseme"))
+    }
 }

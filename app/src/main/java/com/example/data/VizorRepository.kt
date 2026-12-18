@@ -3,7 +3,7 @@ package com.example.data
 import android.content.Context
 import com.example.R
 import com.example.domain.AiCritiqueRepository
-import com.example.domain.OfflineOnlyAiCritiqueRepository
+import com.example.domain.LocalMlCritiqueRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -14,7 +14,7 @@ class VizorRepository(
     private val context: Context,
     private val dao: VizorDao,
     val prefs: PreferencesRepository,
-    val aiCritiqueRepository: AiCritiqueRepository = OfflineOnlyAiCritiqueRepository()
+    val aiCritiqueRepository: AiCritiqueRepository = LocalMlCritiqueRepository()
 ) {
     val lessonsFlow: Flow<List<LessonEntity>> = dao.observeLessons()
     val galleryFlow: Flow<List<GalleryPhotoEntity>> = dao.observeGalleryPhotos()
