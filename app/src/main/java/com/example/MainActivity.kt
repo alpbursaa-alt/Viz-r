@@ -194,7 +194,7 @@ private fun VizorAppShell(
                             onToggleHaptic = viewModel::setHapticEnabled,
                             onToggleCoach = viewModel::setCoachEnabled,
                             onSelectGrid = viewModel::setSelectedGrid,
-                            onRequestCloudCritique = viewModel::requestCloudCritique,
+                            onRequestExpertCritique = viewModel::requestExpertCritique,
                             onSavePhotoEntity = viewModel::savePhotoEntity
                         )
                     }
@@ -221,7 +221,7 @@ private fun VizorAppShell(
                             onToggleSound = viewModel::setSoundEnabled,
                             onToggleHaptic = viewModel::setHapticEnabled,
                             onToggleKvkkConsent = viewModel::setKvkkConsent,
-                            onRequestCloudCritique = viewModel::requestCloudCritique
+                            onRequestExpertCritique = viewModel::requestExpertCritique
                         )
                     }
 

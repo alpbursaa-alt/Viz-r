@@ -96,9 +96,123 @@ class VizorCoreLogicTest {
             localScoresSummary = "Genel:82"
         )
         assertEquals("Portre", critique.sceneCategory)
-        assertTrue(critique.summaryText.contains("İnsan"))
-        assertTrue(critique.summaryText.contains("Göz Uyarısı"))
-        assertTrue(critique.summaryText.contains("Baş Üstü Boşluğu"))
-        assertTrue(critique.summaryText.contains("gülümseme"))
+        val report = critique.expertReport!!
+        assertTrue(report.topLabels.any { it.nameTr == "İnsan" })
+        assertTrue(report.prioritizedFixes.any { it.title.contains("Gözler Kapalı") })
+        assertTrue(report.prioritizedFixes.any { it.title.contains("Headroom") })
+        assertTrue(report.strengths.any { it.contains("ifade") })
+    }
+
+    @Test
+    fun `expert critic detects back-focus joint-cut and lead room shortage`() {
+        val signals = com.example.domain.VisionSignals(
+            meanLum = 128f, stdLum = 56f, overexposedFrac = 0.01f, underexposedFrac = 0.02f,
+            overallSharpnessVar = 650.0,
+            subjectSharpnessVar = 120.0,
+            backgroundSharpnessVar = 500.0,
+            subjectMeanLum = 120f,
+            faceLightingRatio = 1.6f,
+            noiseEstimate = 2.0f,
+            colorHarmonyLabel = "Tamamlayıcı (Turuncu–Mavi)",
+            colorHarmonyScore = 94,
+            whiteBalanceNote = "Doğal",
+            saturationOvershoot = false,
+            meanSaturation = 0.4f,
+            lightDirectionLabel = "Sol Yan Işık",
+            lightQualityLabel = "Yumuşak geçişli",
+            brightBorderDistraction = false,
+            leftRightBalanceDelta = 10f,
+            horizonTiltDeg = 0.3f,
+            detectedHorizonNormY = null,
+            saliencyCenterX = 0.72f,
+            saliencyCenterY = 0.4f
+        )
+        val report = com.example.domain.ExpertPhotoCritic.evaluate(
+            rawLabels = listOf("Portrait" to 0.9f, "Person" to 0.85f),
+            faces = listOf(
+                com.example.domain.FaceMetrics(
+                    centerXNorm = 0.8f, centerYNorm = 0.3f,
+                    leftNorm = 0.68f, topNorm = 0.14f, rightNorm = 0.92f, bottomNorm = 0.44f,
+                    heightNorm = 0.30f, headYawDeg = -28f, smilingProb = 0.4f
+                )
+            ),
+            objects = emptyList(),
+            pose = com.example.domain.PoseMetrics(
+                skeletonLines = listOf(com.example.domain.PoseSkeletonLine(0.7f, 0.4f, 0.7f, 0.95f)),
+                jointsNearBottomEdge = listOf("diz"),
+                jointsNearSideEdge = emptyList(),
+                shoulderTiltDeg = 8f,
+                noseXNorm = 0.8f
+            ),
+            signals = signals,
+            exifSummary = "f/2.0 · 1/250s · ISO 100",
+            modelsExecutedCount = 4,
+            durationMs = 145L
+        )
+        assertTrue(report.prioritizedFixes.any { it.title.contains("Back-Focus") })
+        assertTrue(report.prioritizedFixes.any { it.title.contains("Eklem Hizasından Kırpma") })
+        assertTrue(report.prioritizedFixes.any { it.title.contains("Lead Room") })
+        assertTrue(report.strengths.any { it.contains("omuz açısı") })
+    }
+
+    @Test
+    fun `expert critic rewards bokeh separation and catches centered landscape horizon`() {
+        val signals = com.example.domain.VisionSignals(
+            meanLum = 132f, stdLum = 60f, overexposedFrac = 0.01f, underexposedFrac = 0.02f,
+            overallSharpnessVar = 720.0,
+            subjectSharpnessVar = 640.0,
+            backgroundSharpnessVar = 220.0,
+            subjectMeanLum = 135f,
+            faceLightingRatio = null,
+            noiseEstimate = 1.8f,
+            colorHarmonyLabel = "Tamamlayıcı (Turuncu–Mavi)",
+            colorHarmonyScore = 94,
+            whiteBalanceNote = "Doğal",
+            saturationOvershoot = false,
+            meanSaturation = 0.45f,
+            lightDirectionLabel = "Sol Yan Işık",
+            lightQualityLabel = "Yumuşak",
+            brightBorderDistraction = false,
+            leftRightBalanceDelta = 12f,
+            horizonTiltDeg = 0.4f,
+            detectedHorizonNormY = 0.50f,
+            saliencyCenterX = 0.34f,
+            saliencyCenterY = 0.34f
+        )
+        val report = com.example.domain.ExpertPhotoCritic.evaluate(
+            rawLabels = listOf("Landscape" to 0.92f, "Sea" to 0.88f, "Sunset" to 0.84f),
+            faces = emptyList(),
+            objects = listOf(
+                com.example.domain.DetectedObjectMetrics(
+                    rect = com.example.domain.NormRect(0.2f, 0.2f, 0.48f, 0.52f),
+                    label = "Tekne",
+                    confidence = 0.82f
+                )
+            ),
+            pose = null,
+            signals = signals,
+            exifSummary = "f/8 · 1/125s · ISO 100",
+            modelsExecutedCount = 4,
+            durationMs = 110L
+        )
+        assertEquals("Manzara", report.sceneCategory)
+        assertTrue(report.depthSeparationSummary.contains("bokeh"))
+        assertTrue(report.prioritizedFixes.any { it.title.contains("Tam Ortada") })
+        assertTrue(report.cameraSettingsAdvice.contains("f/8"))
+    }
+
+    @Test
+    fun `color harmony classifier detects complementary monochrome and analogous palettes`() {
+        val compBins = FloatArray(12).apply { this[1] = 40f; this[7] = 35f }
+        val comp = com.example.domain.ExpertVisionSignals.classifyColorHarmony(compBins)
+        assertTrue(comp.first.contains("Tamamlayıcı"))
+
+        val monoBins = FloatArray(12).apply { this[6] = 80f; this[2] = 10f }
+        val mono = com.example.domain.ExpertVisionSignals.classifyColorHarmony(monoBins)
+        assertTrue(mono.first.contains("Monokrom"))
+
+        val analogBins = FloatArray(12).apply { this[1] = 40f; this[2] = 35f }
+        val analog = com.example.domain.ExpertVisionSignals.classifyColorHarmony(analogBins)
+        assertTrue(analog.first.contains("Benzer"))
     }
 }

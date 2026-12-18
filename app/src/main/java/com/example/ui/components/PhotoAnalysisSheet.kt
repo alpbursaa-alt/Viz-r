@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import android.graphics.BitmapFactory
+import android.media.ExifInterface
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,9 +24,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Crop
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -50,6 +55,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.R
+import com.example.domain.ExpertCritiqueReport
 import com.example.sensors.ExifExplanation
 import com.example.sensors.PhotoQualityReport
 import com.example.ui.theme.HorizonEmerald
@@ -67,6 +73,8 @@ fun PhotoAnalysisSheet(
     exif: ExifExplanation,
     selectedTag: String,
     cloudAiNotice: String?,
+    expertReport: ExpertCritiqueReport? = null,
+    isRunningMl: Boolean = false,
     onSelectTag: (String) -> Unit,
     onAutoStraighten: () -> Unit,
     onRequestCloudAi: () -> Unit,
@@ -75,10 +83,14 @@ fun PhotoAnalysisSheet(
     showSaveActions: Boolean = true
 ) {
     var showCorrected by remember(correctedFilePath) { mutableStateOf(!correctedFilePath.isNullOrBlank()) }
+    var showAiOverlay by remember(expertReport) { mutableStateOf(expertReport != null) }
     val displayPath = if (showCorrected && !correctedFilePath.isNullOrBlank()) correctedFilePath else filePath
+    val imageAspectRatio = remember(displayPath) { computeOrientedAspectRatio(displayPath) }
+
+    val effectiveScore = expertReport?.overallScore ?: report.overallScore
     val scoreColor = when {
-        report.overallScore >= 80 -> HorizonEmerald
-        report.overallScore >= 60 -> WarningGold
+        effectiveScore >= 80 -> HorizonEmerald
+        effectiveScore >= 60 -> WarningGold
         else -> TiltCoral
     }
 
@@ -124,34 +136,62 @@ fun PhotoAnalysisSheet(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "${report.overallScore}",
+                        text = "$effectiveScore",
                         style = MaterialTheme.typography.titleLarge,
                         color = scoreColor
                     )
                 }
             }
 
-            // Image Preview
+            // Image Preview with pixel-aligned AI Overlay toggle
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(185.dp)
                     .clip(RoundedCornerShape(18.dp))
-                    .background(Color.Black)
+                    .background(Color.Black),
+                contentAlignment = Alignment.Center
             ) {
-                AsyncImage(
-                    model = File(displayPath),
-                    contentDescription = report.summaryFeedback,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().height(185.dp)
-                )
-                if (!correctedFilePath.isNullOrBlank()) {
-                    Row(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
+                Box(
+                    modifier = if (expertReport != null) {
+                        Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(imageAspectRatio.coerceIn(0.62f, 2.0f))
+                    } else {
+                        Modifier
+                            .fillMaxWidth()
+                            .height(190.dp)
+                    }
+                ) {
+                    AsyncImage(
+                        model = File(displayPath),
+                        contentDescription = report.summaryFeedback,
+                        contentScale = if (expertReport != null) ContentScale.FillBounds else ContentScale.Crop,
+                        modifier = Modifier.matchParentSize()
+                    )
+                    if (expertReport != null && showAiOverlay) {
+                        AiOverlayCanvas(
+                            report = expertReport,
+                            modifier = Modifier.matchParentSize()
+                        )
+                    }
+                }
+
+                // Overlay controls
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (expertReport != null) {
+                        FilterChip(
+                            selected = showAiOverlay,
+                            onClick = { showAiOverlay = !showAiOverlay },
+                            leadingIcon = { Icon(Icons.Rounded.Layers, contentDescription = null, modifier = Modifier.size(14.dp)) },
+                            label = { Text("AI Katman", style = MaterialTheme.typography.labelSmall) }
+                        )
+                    }
+                    if (!correctedFilePath.isNullOrBlank()) {
                         FilterChip(
                             selected = !showCorrected,
                             onClick = { showCorrected = false },
@@ -197,34 +237,83 @@ fun PhotoAnalysisSheet(
                 }
             }
 
-            // Summary Feedback
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+            // On-device 4-model ML Expert Analysis CTA
+            Button(
+                onClick = onRequestCloudAi,
+                enabled = !isRunningMl,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .testTag("analysis_cloud_ai_button")
             ) {
-                Text(
-                    text = report.summaryFeedback,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(14.dp)
-                )
+                if (isRunningMl) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = "4 ML modeli analiz ediyor...")
+                } else {
+                    Icon(Icons.Rounded.Memory, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = if (expertReport != null) "Uzman ML Analizini Yenile" else stringResource(R.string.analysis_cloud_ai_btn)
+                    )
+                }
             }
 
-            // 5-Criteria Breakdown Bars
-            Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
-            ) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+            // Rich Expert ML Report (when executed)
+            if (expertReport != null) {
+                ExpertAnalysisSection(report = expertReport)
+            } else if (!cloudAiNotice.isNullOrBlank()) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = HorizonEmerald.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, HorizonEmerald.copy(alpha = 0.45f))
                 ) {
-                    ScoreBar(stringResource(R.string.analysis_score_sharpness), report.sharpnessScore)
-                    ScoreBar(stringResource(R.string.analysis_score_exposure), report.exposureScore)
-                    ScoreBar(stringResource(R.string.analysis_score_composition), report.compositionScore)
-                    ScoreBar(stringResource(R.string.analysis_score_light), report.lightScore)
-                    ScoreBar(stringResource(R.string.analysis_score_color), report.colorScore)
+                    Text(
+                        text = cloudAiNotice,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(12.dp)
+                    )
+                }
+            }
+
+            // Fast Baseline Summary & 5-Criteria Bars (shown when expert report isn't open yet)
+            if (expertReport == null) {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                ) {
+                    Text(
+                        text = report.summaryFeedback,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(14.dp)
+                    )
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        ScoreBar(stringResource(R.string.analysis_score_sharpness), report.sharpnessScore)
+                        ScoreBar(stringResource(R.string.analysis_score_exposure), report.exposureScore)
+                        ScoreBar(stringResource(R.string.analysis_score_composition), report.compositionScore)
+                        ScoreBar(stringResource(R.string.analysis_score_light), report.lightScore)
+                        ScoreBar(stringResource(R.string.analysis_score_color), report.colorScore)
+                    }
                 }
             }
 
@@ -308,37 +397,6 @@ fun PhotoAnalysisSheet(
                 }
             }
 
-            // On-device bundled ML Kit analysis (100% offline, zero internet required)
-            Button(
-                onClick = onRequestCloudAi,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .testTag("analysis_cloud_ai_button")
-            ) {
-                Icon(Icons.Rounded.Memory, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(text = stringResource(R.string.analysis_cloud_ai_btn))
-            }
-            if (!cloudAiNotice.isNullOrBlank()) {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = HorizonEmerald.copy(alpha = 0.12f),
-                    border = BorderStroke(1.dp, HorizonEmerald.copy(alpha = 0.45f))
-                ) {
-                    Text(
-                        text = cloudAiNotice,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(12.dp)
-                    )
-                }
-            }
-
             if (showSaveActions) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
@@ -377,6 +435,28 @@ fun PhotoAnalysisSheet(
             Spacer(modifier = Modifier.height(16.dp))
         }
     }
+}
+
+private fun computeOrientedAspectRatio(path: String): Float {
+    val file = File(path)
+    if (!file.exists()) return 4f / 3f
+    val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(file.absolutePath, opts)
+    var w = opts.outWidth.toFloat()
+    var h = opts.outHeight.toFloat()
+    if (w <= 0f || h <= 0f) return 4f / 3f
+    val orientation = runCatching {
+        ExifInterface(file.absolutePath).getAttributeInt(
+            ExifInterface.TAG_ORIENTATION,
+            ExifInterface.ORIENTATION_NORMAL
+        )
+    }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
+    if (orientation == ExifInterface.ORIENTATION_ROTATE_90 || orientation == ExifInterface.ORIENTATION_ROTATE_270) {
+        val tmp = w
+        w = h
+        h = tmp
+    }
+    return (w / h).coerceIn(0.55f, 2.2f)
 }
 
 @Composable

@@ -82,6 +82,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.GalleryPhotoEntity
 import com.example.data.UserPreferences
+import com.example.domain.AiCritiqueResult
+import com.example.domain.ExpertCritiqueReport
 import com.example.sensors.AutoCorrector
 import com.example.sensors.CameraAngleKind
 import com.example.sensors.ExifExplainer
@@ -119,7 +121,9 @@ private data class CameraCaptureState(
     val report: PhotoQualityReport,
     val exif: ExifExplanation,
     val angleLabel: String,
-    val cloudAiNotice: String? = null
+    val cloudAiNotice: String? = null,
+    val expertReport: ExpertCritiqueReport? = null,
+    val isRunningMl: Boolean = false
 )
 
 @OptIn(ExperimentalCamera2Interop::class)
@@ -130,7 +134,7 @@ fun CameraLevelScreen(
     onToggleHaptic: (Boolean) -> Unit,
     onToggleCoach: (Boolean) -> Unit,
     onSelectGrid: (String) -> Unit,
-    onRequestCloudCritique: suspend (File, String, String) -> String,
+    onRequestExpertCritique: suspend (File, String, String) -> AiCritiqueResult,
     onSavePhotoEntity: (GalleryPhotoEntity, List<String>) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -600,6 +604,8 @@ fun CameraLevelScreen(
             exif = st.exif,
             selectedTag = selectedTag,
             cloudAiNotice = st.cloudAiNotice,
+            expertReport = st.expertReport,
+            isRunningMl = st.isRunningMl,
             onSelectTag = { selectedTag = it },
             onAutoStraighten = {
                 scope.launch {
@@ -615,12 +621,23 @@ fun CameraLevelScreen(
             },
             onRequestCloudAi = {
                 scope.launch {
-                    val msg = onRequestCloudCritique(
+                    captureState = st.copy(isRunningMl = true)
+                    val res = onRequestExpertCritique(
                         File(st.correctedFilePath ?: st.filePath),
                         st.exif.technicalLine,
                         st.report.toCompactSummary()
                     )
-                    captureState = st.copy(cloudAiNotice = msg)
+                    captureState = when (res) {
+                        is AiCritiqueResult.Success -> st.copy(
+                            cloudAiNotice = res.summaryText,
+                            expertReport = res.expertReport,
+                            isRunningMl = false
+                        )
+                        is AiCritiqueResult.Unavailable -> st.copy(
+                            cloudAiNotice = res.notice,
+                            isRunningMl = false
+                        )
+                    }
                 }
             },
             onSave = {

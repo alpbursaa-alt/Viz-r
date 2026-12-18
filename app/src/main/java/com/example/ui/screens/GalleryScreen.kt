@@ -70,6 +70,8 @@ import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.BadgeEntity
 import com.example.data.GalleryPhotoEntity
+import com.example.domain.AiCritiqueResult
+import com.example.domain.ExpertCritiqueReport
 import com.example.sensors.AutoCorrector
 import com.example.sensors.ExifExplainer
 import com.example.sensors.ExifExplanation
@@ -95,6 +97,8 @@ private data class PickedPhotoAnalysis(
     val report: PhotoQualityReport,
     val exif: ExifExplanation,
     val cloudAiNotice: String? = null,
+    val expertReport: ExpertCritiqueReport? = null,
+    val isRunningMl: Boolean = false,
     val isExistingSaved: Boolean = false
 )
 
@@ -107,7 +111,7 @@ fun GalleryScreen(
     onToggleSound: (Boolean) -> Unit,
     onToggleHaptic: (Boolean) -> Unit,
     onToggleKvkkConsent: (Boolean) -> Unit,
-    onRequestCloudCritique: suspend (File, String, String) -> String,
+    onRequestExpertCritique: suspend (File, String, String) -> AiCritiqueResult,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -305,6 +309,8 @@ fun GalleryScreen(
             exif = st.exif,
             selectedTag = selectedTag,
             cloudAiNotice = st.cloudAiNotice,
+            expertReport = st.expertReport,
+            isRunningMl = st.isRunningMl,
             onSelectTag = { selectedTag = it },
             onAutoStraighten = {
                 scope.launch {
@@ -314,8 +320,19 @@ fun GalleryScreen(
             },
             onRequestCloudAi = {
                 scope.launch {
-                    val msg = onRequestCloudCritique(File(st.correctedFilePath ?: st.filePath), st.exif.technicalLine, st.report.toCompactSummary())
-                    inspectedAnalysis = st.copy(cloudAiNotice = msg)
+                    inspectedAnalysis = st.copy(isRunningMl = true)
+                    val res = onRequestExpertCritique(File(st.correctedFilePath ?: st.filePath), st.exif.technicalLine, st.report.toCompactSummary())
+                    inspectedAnalysis = when (res) {
+                        is AiCritiqueResult.Success -> st.copy(
+                            cloudAiNotice = res.summaryText,
+                            expertReport = res.expertReport,
+                            isRunningMl = false
+                        )
+                        is AiCritiqueResult.Unavailable -> st.copy(
+                            cloudAiNotice = res.notice,
+                            isRunningMl = false
+                        )
+                    }
                 }
             },
             onSave = {
@@ -327,7 +344,7 @@ fun GalleryScreen(
                     category = "İçe Aktarım",
                     gridUsed = "Photo Picker",
                     tag = selectedTag,
-                    overallScore = st.report.overallScore,
+                    overallScore = st.expertReport?.overallScore ?: st.report.overallScore,
                     sharpnessScore = st.report.sharpnessScore,
                     exposureScore = st.report.exposureScore,
                     compositionScore = st.report.compositionScore,
@@ -335,6 +352,7 @@ fun GalleryScreen(
                     colorScore = st.report.colorScore,
                     exifSummary = st.exif.technicalLine,
                     cropSuggestion = st.report.cropSuggestion,
+                    aiCritique = st.cloudAiNotice.orEmpty(),
                     correctedFilePath = st.correctedFilePath.orEmpty()
                 )
                 onSavePhotoEntity(entity, st.report.detectedErrorKeys)

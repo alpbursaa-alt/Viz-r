@@ -167,6 +167,10 @@ class VizorViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { repo.deleteSpot(spotId) }
     }
 
+    suspend fun requestExpertCritique(photoFile: File, exifSummary: String, scoresSummary: String): AiCritiqueResult {
+        return repo.aiCritiqueRepository.requestDetailedCritique(photoFile, exifSummary, scoresSummary)
+    }
+
     suspend fun requestCloudCritique(photoFile: File, exifSummary: String, scoresSummary: String): String {
         return when (val result = repo.aiCritiqueRepository.requestDetailedCritique(photoFile, exifSummary, scoresSummary)) {
             is AiCritiqueResult.Success -> result.summaryText

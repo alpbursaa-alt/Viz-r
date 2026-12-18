@@ -123,6 +123,8 @@ dependencies {
   implementation(libs.kotlinx.coroutines.core)
   implementation(libs.mlkit.image.labeling)
   implementation(libs.mlkit.face.detection)
+  implementation(libs.mlkit.obj.detection)
+  implementation(libs.mlkit.pose.detection)
   // implementation(libs.logging.interceptor)
   // implementation(libs.moshi.kotlin)
   // implementation(libs.okhttp)

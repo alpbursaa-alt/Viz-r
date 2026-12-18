@@ -96,12 +96,12 @@
     <string name="analysis_score_color">Renk</string>
     <string name="analysis_exif_title">EXIF Açıklayıcı</string>
     <string name="analysis_crop_tip">Kırpma Önerisi</string>
-    <string name="analysis_cloud_ai_btn">Yerel ML Modeliyle Detaylı Analiz</string>
-    <string name="analysis_cloud_ai_notice">Cihaz içi ML modeli · %100 çevrimdışı analiz</string>
+    <string name="analysis_cloud_ai_btn">Uzman ML Analizi (4 Model · Çevrimdışı)</string>
+    <string name="analysis_cloud_ai_notice">4 yerel ML modeli · %100 çevrimdışı uzman analiz</string>
 
     <!-- Privacy / KVKK -->
     <string name="privacy_title">Gizlilik ve KVKK Onayı</string>
-    <string name="privacy_body">Vizör tüm görüntü işleme, ML Kit sahne/yüz tanıma, eğim ölçümü ve kompozisyon koçluğu analizlerini tamamen cihazında (internetsiz) yapar. Hiçbir fotoğrafın dış sunuculara gönderilmez.</string>
+    <string name="privacy_body">Vizör tüm görüntü işleme, ML Kit sahne/nesne/yüz/poz tanıma, eğim ölçümü ve kompozisyon koçluğu analizlerini tamamen cihazında (internetsiz) yapar. Hiçbir fotoğrafın dış sunuculara gönderilmez.</string>
     <string name="privacy_accept">Anladım ve Onaylıyorum</string>
     <string name="privacy_decline">Yalnızca Cihaz İçi Kullan</string>
     <string name="setting_kvkk_consent">Gizlilik Bilgilendirmesi Onaylı</string>
